@@ -37,17 +37,22 @@ export default function LoginPage() {
     return false
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault()
-    setErrorMsg('')
-    const supa = getBrowserClient()
-    const { error } = await supa.auth.signInWithPassword({ email, password })
-    if (error) { setErrorMsg(error.message || 'Sign-in failed'); return }
-
-    // ensure cookie is visible before hitting middleware
-    await waitForCookie()
-    window.location.replace(redirectTo) // replace avoids back-button ping-pong
+async function handleSubmit(e) {
+  e.preventDefault()
+  setErrorMsg('')
+  const supa = getBrowserClient()
+  const { error } = await supa.auth.signInWithPassword({ email, password })
+  if (error) { 
+    setErrorMsg(error.message || 'Sign-in failed')
+    return 
   }
+
+  // Give Supabase time to set cookies properly
+  await new Promise(resolve => setTimeout(resolve, 500))
+  
+  // Use router push instead of window.location
+  window.location.href = redirectTo
+}
 
   if (loading) {
     return (

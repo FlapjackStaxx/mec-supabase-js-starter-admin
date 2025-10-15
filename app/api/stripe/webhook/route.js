@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { getStripe } from '../../../../lib/stripe'
@@ -6,8 +5,10 @@ import { getAdminClient } from '../../../../lib/supabaseClient'
 
 export async function POST(req) {
   const stripe = getStripe()
-  const sig = headers().get('stripe-signature')
+  const headersList = await headers() // ← Added await
+  const sig = headersList.get('stripe-signature')
   const buf = Buffer.from(await req.arrayBuffer())
+  
   let event
   try {
     event = stripe.webhooks.constructEvent(buf, sig, process.env.STRIPE_WEBHOOK_SECRET)
