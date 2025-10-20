@@ -10,28 +10,32 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { data: household } = await supa
+    const { data: household, error: householdError } = await supa
       .from('households')
       .select('id')
       .eq('owner_id', session.user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
       .single()
 
-    if (!household) {
-      return NextResponse.json({ children: [] })
+    if (householdError || !household) {
+      console.error('Household error:', householdError)
+      return NextResponse.json({ chores: [] })
     }
 
-    const { data: children, error } = await supa
-      .from('children')
-      .select('id, name, avatar_url, theme, points')
+    const { data: chores, error } = await supa
+      .from('chores')
+      .select('id, title, description, cadence, value_points')
       .eq('household_id', household.id)
-      .order('name')
+      .eq('active', true)
+      .order('title')
 
     if (error) {
-      console.error('Error fetching children:', error)
+      console.error('Error fetching chores:', error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    return NextResponse.json({ children: children || [] })
+    return NextResponse.json({ chores: chores || [] })
   } catch (error) {
     console.error('Unexpected error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
