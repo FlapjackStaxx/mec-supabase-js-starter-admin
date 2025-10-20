@@ -1,4 +1,3 @@
-// app/dashboard/page.js
 import { getServerClient } from '../../lib/supabaseServer'
 import Link from 'next/link'
 
@@ -41,11 +40,35 @@ export default async function Dashboard() {
 
   // Get user's household
   const { data: { session } } = await supa.auth.getSession()
-  const { data: household } = await supa
+  
+  if (!session) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="card border-red-200">
+          <div className="card-body text-center">
+            <div className="text-5xl mb-4">🔐</div>
+            <h2 className="text-2xl font-bold mb-2">Please Sign In</h2>
+            <p className="text-slate-600 mb-6">You need to be logged in to view your dashboard.</p>
+            <Link href="/login" className="btn btn-primary">
+              Sign In →
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const { data: household, error: householdError } = await supa
     .from('households')
     .select('id, name')
-    .eq('owner_id', session?.user?.id)
+    .eq('owner_id', session.user.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .single()
+
+  if (householdError) {
+    console.error('Error fetching household:', householdError)
+  }
 
   if (!household) {
     return (
@@ -58,6 +81,11 @@ export default async function Dashboard() {
             <Link href="/onboarding" className="btn btn-primary">
               Get Started →
             </Link>
+            <div className="mt-4">
+              <Link href="/debug" className="text-xs text-slate-500 underline">
+                Debug Info
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -81,11 +109,21 @@ export default async function Dashboard() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
       {/* Header */}
-      <div>
-        <h1 className="text-4xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-          {household.name || 'My Family'} Dashboard
-        </h1>
-        <p className="text-slate-600 mt-2">Manage your family's chores and rewards</p>
+      <div className="flex items-end justify-between">
+        <div>
+          <h1 className="text-4xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            {household.name || 'My Family'} Dashboard
+          </h1>
+          <p className="text-slate-600 mt-2">Manage your family's chores and rewards</p>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/children/new" className="btn btn-primary">
+            + Add Child
+          </Link>
+          <Link href="/dashboard/chores/new" className="btn btn-outline">
+            + New Chore
+          </Link>
+        </div>
       </div>
 
       {errMsg && (
@@ -190,7 +228,15 @@ export default async function Dashboard() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="grid md:grid-cols-4 gap-4">
+        <Link href="/children/new" className="card hover:shadow-xl transition-all group border-2 border-blue-200">
+          <div className="card-body text-center">
+            <div className="text-5xl mb-3 group-hover:scale-110 transition-transform">👶</div>
+            <h3 className="font-semibold mb-1">Add Child</h3>
+            <p className="text-sm text-slate-600">Add a new child to your household</p>
+          </div>
+        </Link>
+
         <Link href="/dashboard/chores" className="card hover:shadow-xl transition-all group">
           <div className="card-body text-center">
             <div className="text-5xl mb-3 group-hover:scale-110 transition-transform">✨</div>

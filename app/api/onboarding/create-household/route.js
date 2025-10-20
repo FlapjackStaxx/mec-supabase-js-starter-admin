@@ -14,14 +14,16 @@ export async function POST(req) {
     }
 
     // Check if user already has a household
-    const { data: existingHousehold } = await supa
+    const { data: existingHouseholds } = await supa
       .from('households')
       .select('id')
       .eq('owner_id', session.user.id)
-      .maybeSingle()
 
-    if (existingHousehold) {
-      return NextResponse.json({ error: 'Household already exists' }, { status: 400 })
+    if (existingHouseholds && existingHouseholds.length > 0) {
+      return NextResponse.json({ 
+        error: 'Household already exists',
+        household: existingHouseholds[0] 
+      }, { status: 400 })
     }
 
     const body = await req.json()

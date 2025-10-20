@@ -4,13 +4,14 @@ import { getBrowserClient } from '../lib/supabaseClient'
 
 export default function AuthNav() {
   const [session, setSession] = useState(null)
-  const supa = getBrowserClient()
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    let active = true
+    setMounted(true)
+    
+    const supa = getBrowserClient()
 
     supa.auth.getSession().then(({ data }) => {
-      if (!active) return
       setSession(data?.session || null)
     })
 
@@ -19,12 +20,21 @@ export default function AuthNav() {
     })
 
     return () => {
-      active = false
       subscription?.unsubscribe?.()
     }
-  }, [supa])
+  }, [])
+
+  // Don't render anything until mounted on client
+  if (!mounted) {
+    return (
+      <div className="flex items-center gap-3">
+        <div className="w-24 h-10 bg-slate-200 rounded animate-pulse" />
+      </div>
+    )
+  }
 
   async function signOut() {
+    const supa = getBrowserClient()
     await supa.auth.signOut()
     window.location.assign('/login')
   }

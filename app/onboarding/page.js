@@ -26,8 +26,8 @@ export default function OnboardingPage() {
         throw new Error(data.error || 'Failed to create household')
       }
 
-      router.push('/dashboard')
-      router.refresh()
+      // Force a hard navigation to clear any cached data
+      window.location.href = '/dashboard'
     } catch (err) {
       setError(err.message)
       setLoading(false)

@@ -85,8 +85,8 @@ export default async function ChoresPage() {
           
           <div className="grid gap-4 md:grid-cols-2">
             {activeChores.map(chore => {
-              const difficulty = DIFFICULTY_LABELS[chore.difficulty || 2]
-              const cadence = CADENCE_LABELS[chore.cadence || 'daily']
+              const difficulty = DIFFICULTY_LABELS[chore.difficulty || 2] || DIFFICULTY_LABELS[2]
+              const cadence = CADENCE_LABELS[chore.cadence || 'daily'] || CADENCE_LABELS['daily']
               
               return (
                 <Link 

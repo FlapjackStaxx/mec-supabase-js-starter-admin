@@ -13,14 +13,20 @@ export async function POST(req) {
     }
 
     // Get user's household
-    const { data: household } = await supa
+    const { data: household, error: householdError } = await supa
       .from('households')
       .select('id')
       .eq('owner_id', session.user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
       .single()
 
-    if (!household) {
-      return NextResponse.json({ error: 'No household found' }, { status: 404 })
+    if (householdError || !household) {
+      console.error('Household error:', householdError)
+      return NextResponse.json({ 
+        error: 'No household found. Please create a household first.',
+        details: householdError?.message 
+      }, { status: 404 })
     }
 
     // Parse request body
