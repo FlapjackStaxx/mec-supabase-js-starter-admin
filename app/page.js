@@ -20,17 +20,18 @@ export default function HomePage() {
           and build responsibility—all in one beautiful app.
         </p>
         
+        {/* Dual Login Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-          <a href="/api/stripe/checkout?plan=monthly" className="btn btn-primary text-lg px-8 py-4">
-            🚀 Start Free Trial
+          <a href="/login/parent" className="btn btn-primary text-lg px-8 py-4 min-w-[200px]">
+            👨‍👩‍👧 Parent Login
           </a>
-          <a href="/dashboard" className="btn btn-outline text-lg px-8 py-4">
-            View Demo
+          <a href="/login/child" className="btn bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 text-lg px-8 py-4 min-w-[200px]">
+            🎮 Kid Login
           </a>
         </div>
         
         <p className="text-sm text-slate-500">
-          $9.99/month • No credit card required for trial
+          New here? <a href="/login/parent" className="underline hover:text-slate-700">Sign up as a parent</a>
         </p>
       </section>
 
@@ -255,9 +256,14 @@ export default function HomePage() {
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
             Join thousands of families who've made chores fun and rewarding
           </p>
-          <a href="/api/stripe/checkout?plan=monthly" className="btn bg-white text-purple-600 hover:bg-slate-100 text-lg px-8 py-4">
-            🚀 Start Your Free Trial
-          </a>
+          <div className="flex gap-4 justify-center">
+            <a href="/login/parent" className="btn bg-white text-purple-600 hover:bg-slate-100 text-lg px-8 py-4">
+              👨‍👩‍👧 Parent Sign Up
+            </a>
+            <a href="/login/child" className="btn bg-white/20 hover:bg-white/30 backdrop-blur text-white border-2 border-white text-lg px-8 py-4">
+              🎮 Kid Login
+            </a>
+          </div>
         </div>
       </section>
     </div>

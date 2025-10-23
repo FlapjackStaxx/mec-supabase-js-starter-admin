@@ -4,16 +4,13 @@ import { useState, useEffect } from 'react'
 export default function AssignChoresPage() {
   const [children, setChildren] = useState([])
   const [chores, setChores] = useState([])
+  const [existingAssignments, setExistingAssignments] = useState([])
   const [loading, setLoading] = useState(true)
   const [assigning, setAssigning] = useState(false)
   const [message, setMessage] = useState({ type: '', text: '' })
   
   const [selectedChild, setSelectedChild] = useState(null)
   const [selectedChores, setSelectedChores] = useState([])
-  const [dueDate, setDueDate] = useState(() => {
-    const today = new Date()
-    return today.toISOString().split('T')[0]
-  })
 
   useEffect(() => {
     Promise.all([
@@ -30,6 +27,20 @@ export default function AssignChoresPage() {
         setLoading(false)
       })
   }, [])
+
+  // Load existing assignments when child is selected
+  useEffect(() => {
+    if (selectedChild) {
+      fetch(`/api/assignments/existing?childId=${selectedChild}`)
+        .then(r => r.json())
+        .then(data => {
+          setExistingAssignments(data.choreIds || [])
+        })
+        .catch(() => setExistingAssignments([]))
+    } else {
+      setExistingAssignments([])
+    }
+  }, [selectedChild])
 
   const toggleChore = (choreId) => {
     setSelectedChores(prev =>
@@ -54,8 +65,7 @@ export default function AssignChoresPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           childId: selectedChild,
-          choreIds: selectedChores,
-          dueDate
+          choreIds: selectedChores
         })
       })
 
@@ -66,7 +76,6 @@ export default function AssignChoresPage() {
       setMessage({ type: 'success', text: `✨ Successfully assigned ${selectedChores.length} chore(s)!` })
       setSelectedChores([])
       
-      // Auto-clear success message after 3 seconds
       setTimeout(() => setMessage({ type: '', text: '' }), 3000)
     } catch (err) {
       setMessage({ type: 'error', text: err.message })
@@ -98,10 +107,9 @@ export default function AssignChoresPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Assign Chores</h1>
-        <p className="text-sm text-slate-600 mt-1">Choose a child and the chores you want to assign</p>
+        <p className="text-sm text-slate-600 mt-1">Choose a child and the chores you want to assign (they'll be scheduled based on each chore's cadence)</p>
       </div>
 
-      {/* Message */}
       {message.text && (
         <div className={`p-4 rounded-xl border-2 ${
           message.type === 'success' 
@@ -112,7 +120,6 @@ export default function AssignChoresPage() {
         </div>
       )}
 
-      {/* Empty States */}
       {children.length === 0 && (
         <div className="card">
           <div className="card-body text-center py-12">
@@ -135,10 +142,8 @@ export default function AssignChoresPage() {
         </div>
       )}
 
-      {/* Assignment Form */}
       {children.length > 0 && chores.length > 0 && (
         <div className="grid md:grid-cols-3 gap-6">
-          {/* Left: Child Selection */}
           <div className="md:col-span-1 space-y-4">
             <div className="card">
               <div className="card-body">
@@ -168,21 +173,6 @@ export default function AssignChoresPage() {
               </div>
             </div>
 
-            {/* Due Date */}
-            <div className="card">
-              <div className="card-body">
-                <label className="label">Due Date</label>
-                <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  min={new Date().toISOString().split('T')[0]}
-                  className="input"
-                />
-              </div>
-            </div>
-
-            {/* Summary */}
             {selectedChild && selectedChores.length > 0 && (
               <div className="card bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
                 <div className="card-body">
@@ -208,7 +198,6 @@ export default function AssignChoresPage() {
             )}
           </div>
 
-          {/* Right: Chore Selection */}
           <div className="md:col-span-2">
             <div className="card">
               <div className="card-body">

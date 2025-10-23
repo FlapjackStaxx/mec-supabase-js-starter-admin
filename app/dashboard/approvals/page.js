@@ -171,10 +171,10 @@ export default function ApprovalsPage() {
                     {/* Metadata */}
                     <div className="flex items-center gap-4 mt-4 text-xs text-slate-500">
                       <div>
-                        Completed: {new Date(assignment.completed_at).toLocaleDateString()}
+                        ✅ Completed: {new Date(assignment.completed_at).toLocaleString()}
                       </div>
                       <div>
-                        Due: {new Date(assignment.due_date).toLocaleDateString()}
+                        📅 Due: {new Date(assignment.due_date).toLocaleDateString()}
                       </div>
                     </div>
 

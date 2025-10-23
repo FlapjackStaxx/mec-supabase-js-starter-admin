@@ -27,7 +27,7 @@ export async function POST(req) {
     }
 
     const body = await req.json()
-    const { childId, choreIds, dueDate } = body
+    const { childId, choreIds } = body
 
     if (!childId || !choreIds || !Array.isArray(choreIds) || choreIds.length === 0) {
       return NextResponse.json({ error: 'Invalid data' }, { status: 400 })
@@ -45,14 +45,58 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Child not found' }, { status: 404 })
     }
 
-    // Create assignments for each chore
-    const assignments = choreIds.map(choreId => ({
-      household_id: household.id,
-      chore_id: choreId,
-      child_id: childId,
-      due_date: dueDate || new Date().toISOString().split('T')[0],
-      status: 'assigned'
-    }))
+    // Get chore details to determine cadence and frequency
+    const { data: chores } = await supa
+      .from('chores')
+      .select('id, cadence, frequency')
+      .in('id', choreIds)
+
+    // Calculate due dates based on cadence and create assignments
+    const today = new Date()
+    const assignments = []
+
+    for (const chore of chores) {
+      const frequency = chore.frequency || 1
+      
+      // For daily chores with frequency > 1, create multiple assignments
+      if (chore.cadence === 'daily') {
+        for (let i = 0; i < frequency; i++) {
+          assignments.push({
+            household_id: household.id,
+            chore_id: chore.id,
+            child_id: childId,
+            due_date: today.toISOString().split('T')[0],
+            status: 'assigned',
+            notes: frequency > 1 ? `${i + 1} of ${frequency}` : null
+          })
+        }
+      } else if (chore.cadence === 'weekly') {
+        // Due next Sunday (or today if it's Sunday)
+        const dayOfWeek = today.getDay()
+        const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek
+        const dueDate = new Date(today)
+        dueDate.setDate(today.getDate() + daysUntilSunday)
+        
+        assignments.push({
+          household_id: household.id,
+          chore_id: chore.id,
+          child_id: childId,
+          due_date: dueDate.toISOString().split('T')[0],
+          status: 'assigned'
+        })
+      } else if (chore.cadence === 'monthly') {
+        // Due at end of month
+        const dueDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+        
+        assignments.push({
+          household_id: household.id,
+          chore_id: chore.id,
+          child_id: childId,
+          due_date: dueDate.toISOString().split('T')[0],
+          status: 'assigned'
+        })
+      }
+    }
 
     const { data, error } = await supa
       .from('assignments')
