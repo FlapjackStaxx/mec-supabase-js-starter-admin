@@ -46,7 +46,7 @@ export async function GET(request) {
     }
   )
 
-  const { data: { session } } = await supabase.auth.getSession()
+  const { data: { session } } = await supabase.auth.getUser()
   
   if (session) {
     const { data: household } = await supabase

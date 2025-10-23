@@ -1,3 +1,4 @@
+// app/dashboard/page.js
 import { getServerClient } from '../../lib/supabaseServer'
 import Link from 'next/link'
 
@@ -38,10 +39,10 @@ function StatCard({ icon, label, value, color = 'blue', href }) {
 export default async function Dashboard() {
   const supa = await getServerClient()
 
-  // Get user's household
-  const { data: { session } } = await supa.auth.getSession()
-  
-  if (!session) {
+  // ✅ Authoritative user (do not rely on session.user)
+  const { data: { user } } = await supa.auth.getUser()
+
+  if (!user) {
     return (
       <div className="max-w-2xl mx-auto">
         <div className="card border-red-200">
@@ -61,7 +62,7 @@ export default async function Dashboard() {
   const { data: household, error: householdError } = await supa
     .from('households')
     .select('id, name')
-    .eq('owner_id', session.user.id)
+    .eq('owner_id', user.id)
     .order('created_at', { ascending: false })
     .limit(1)
     .single()
@@ -93,9 +94,20 @@ export default async function Dashboard() {
   }
 
   const [kidsRes, choresRes, assignmentsRes] = await Promise.all([
-    supa.from('children').select('id, name, avatar_url, points').eq('household_id', household.id).order('name'),
-    supa.from('chores').select('id, title, value_points').eq('household_id', household.id).eq('active', true).order('title'),
-    supa.from('assignments').select('id, status, chore:chores(title), child:children(name)').eq('household_id', household.id).order('created_at', { ascending: false }).limit(10)
+    supa.from('children')
+      .select('id, name, avatar_url, points')
+      .eq('household_id', household.id)
+      .order('name'),
+    supa.from('chores')
+      .select('id, title, value_points')
+      .eq('household_id', household.id)
+      .eq('active', true)
+      .order('title'),
+    supa.from('assignments')
+      .select('id, status, chore:chores(title), child:children(name)')
+      .eq('household_id', household.id)
+      .order('created_at', { ascending: false })
+      .limit(10)
   ])
 
   const children = kidsRes?.data ?? []
