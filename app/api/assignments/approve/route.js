@@ -1,3 +1,4 @@
+//app/api/assignments/approve/route.js
 import { NextResponse } from 'next/server'
 import { getServerClient } from '../../../../lib/supabaseServer'
 import { getAdminClient } from '../../../../lib/supabaseClient'

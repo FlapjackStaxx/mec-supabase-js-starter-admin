@@ -1,3 +1,5 @@
+//app/kiosk/page.js
+
 'use client'
 
 import { useState, useEffect } from 'react'
